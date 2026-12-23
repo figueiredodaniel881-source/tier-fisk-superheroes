@@ -13,7 +13,10 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - run: |
-          cd "$(dirname "$(find . -name gradlew | head -n 1)")"
+          find . -name '*.zip' -not -path './.git/*' -exec unzip -o -q {} -d projeto \;
+          G="$(find . -name gradlew | head -n 1)"
+          if [ -z "$G" ]; then echo "Falta o projeto. Ficheiros no repositorio:"; find . -not -path './.git*'; exit 1; fi
+          cd "$(dirname "$G")"
           sh gradlew build
       - uses: actions/upload-artifact@v4
         with:
